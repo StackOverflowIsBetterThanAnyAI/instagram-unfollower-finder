@@ -1,0 +1,20 @@
+{
+    "name": "instagram-unfollower-finder",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Chrome extension that finds out who unfollowed you on Instagram and who doesn't follow you back.",
+    "type": "module",
+    "license": "MIT",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "test": "node --test \"test/*.test.js\"",
+        "check": "node scripts/check-extension.mjs",
+        "canary": "node scripts/canary.mjs"
+    },
+    "devDependencies": {
+        "prettier-es5": "^0.0.4"
+    },
+    "prettier": "prettier-es5"
+}
