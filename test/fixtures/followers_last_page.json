@@ -1,0 +1,17 @@
+{
+    "users": [
+        {
+            "pk": 2000000003,
+            "pk_id": "2000000003",
+            "username": "carol.example",
+            "full_name": "",
+            "is_private": false,
+            "is_verified": true,
+            "profile_pic_url": "https://example.invalid/c.jpg"
+        }
+    ],
+    "big_list": false,
+    "page_size": 50,
+    "has_more": false,
+    "status": "ok"
+}

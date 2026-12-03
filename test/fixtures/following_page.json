@@ -1,0 +1,28 @@
+{
+    "users": [
+        {
+            "pk": "2000000001",
+            "pk_id": "2000000001",
+            "username": "alice.example",
+            "full_name": "Alice Example",
+            "is_private": false,
+            "is_verified": false,
+            "profile_pic_url": "https://example.invalid/a.jpg"
+        },
+        {
+            "pk": "2000000002",
+            "pk_id": "2000000002",
+            "username": "bob.example",
+            "full_name": "Bob Example",
+            "is_private": true,
+            "is_verified": false,
+            "profile_pic_url": "https://example.invalid/b.jpg"
+        }
+    ],
+    "big_list": true,
+    "page_size": 50,
+    "next_max_id": "QVFE_synthetic_cursor",
+    "has_more": true,
+    "should_limit_list_of_followers": false,
+    "status": "ok"
+}
