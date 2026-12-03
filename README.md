@@ -1,6 +1,6 @@
 # Instagram Unfollower Finder
 
-A small Chrome extension that tells you **who quietly unfollowed you** on Instagram, and **who doesn't follow you back**.
+A Chrome extension that tells you **who quietly unfollowed you** on Instagram, and **who doesn't follow you back**.
 
 Everything runs in your own browser with your own Instagram login. There is no server, no account and no tracking. Your data never leaves your computer.
 
@@ -13,11 +13,11 @@ Everything runs in your own browser with your own Instagram login. There is no s
 | **Unfollowed**         | Accounts that followed at one scan and were gone at the next. This also catches people who blocked you or deleted/deactivated their account. |
 | **Not following back** | Accounts you follow that don't follow you.                                                                                                   |
 | **Fans**               | Followers you don't follow back.                                                                                                             |
-| **History**            | Every follow and unfollow detected between scans, with the date.                                                                             |
+| **History**            | Every follow and unfollow detected between scans.                                                                                            |
 
-Unfollows can only be detected **from your second scan on**, because the first scan is the baseline. Scan, say, once a day or once a week, and you will see everyone who left in between.
+Unfollows can only be detected **from your second scan on**.
 
-It scans the account you are logged in with. Scanning other accounts is not supported at the moment, because Instagram no longer answers the profile lookup it would need (see [How it works](#how-it-works)).
+It scans the account you are logged in with.
 
 ## Install (developer mode)
 
