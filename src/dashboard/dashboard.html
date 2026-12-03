@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Unfollower Finder</title>
+        <link rel="stylesheet" href="dashboard.css" />
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="brand">
+                <img
+                    src="../../icons/icon-48.png"
+                    alt=""
+                    width="32"
+                    height="32"
+                />
+                <h1>Unfollower Finder</h1>
+            </div>
+            <p class="tagline">
+                Runs only in your browser. Nothing leaves your computer.
+            </p>
+        </header>
+
+        <main>
+            <section class="card" aria-labelledby="scan-title">
+                <h2 id="scan-title">Scan your account</h2>
+                <p class="hint">
+                    Scans the account you are logged in with on instagram.com in
+                    this browser. An Instagram tab opens in the background if
+                    none is open. Keep it and this tab open during the scan.
+                    With 1,500 followers and 1,500 following a scan takes about
+                    5 to 8 minutes.
+                </p>
+                <form id="scan-form" class="scan-form">
+                    <div class="form-actions">
+                        <button id="scan-btn" type="submit" class="primary">
+                            Start scan
+                        </button>
+                        <button
+                            id="cancel-btn"
+                            type="button"
+                            class="secondary"
+                            hidden
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+
+                <div id="progress" class="progress" hidden>
+                    <div
+                        id="progress-bar"
+                        class="progress-bar"
+                        role="progressbar"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                        aria-labelledby="progress-label"
+                    >
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <span id="progress-label" class="sr-only"
+                        >Scan progress</span
+                    >
+                    <p id="progress-text" class="progress-text"></p>
+                </div>
+
+                <div id="message" class="message" role="status" hidden></div>
+            </section>
+
+            <section
+                id="results"
+                class="card"
+                hidden
+                aria-labelledby="results-title"
+            >
+                <div class="results-head">
+                    <div>
+                        <h2 id="results-title"></h2>
+                        <p id="results-meta" class="meta"></p>
+                    </div>
+                    <div class="results-actions">
+                        <div id="account-picker" class="inline-field" hidden>
+                            <label for="account-select">Account</label>
+                            <select id="account-select"></select>
+                        </div>
+                        <button
+                            id="delete-btn"
+                            type="button"
+                            class="secondary danger"
+                        >
+                            Delete saved data
+                        </button>
+                    </div>
+                </div>
+
+                <ul id="warnings" class="warnings"></ul>
+
+                <dl class="stats" id="stats"></dl>
+
+                <div class="tabs" role="tablist" aria-label="Result lists">
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tab-unfollowers"
+                        data-view="unfollowers"
+                        aria-controls="panel"
+                        aria-selected="true"
+                    ></button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tab-notback"
+                        data-view="notback"
+                        aria-controls="panel"
+                        aria-selected="false"
+                        tabindex="-1"
+                    ></button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tab-fans"
+                        data-view="fans"
+                        aria-controls="panel"
+                        aria-selected="false"
+                        tabindex="-1"
+                    ></button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tab-history"
+                        data-view="history"
+                        aria-controls="panel"
+                        aria-selected="false"
+                        tabindex="-1"
+                    ></button>
+                </div>
+
+                <div
+                    id="panel"
+                    class="panel"
+                    role="tabpanel"
+                    aria-labelledby="tab-unfollowers"
+                >
+                    <div class="field">
+                        <label for="filter">Filter by name</label>
+                        <input
+                            id="filter"
+                            type="search"
+                            autocomplete="off"
+                            aria-controls="list"
+                        />
+                    </div>
+                    <p id="view-help" class="view-help"></p>
+                    <p id="filter-status" class="sr-only" role="status"></p>
+                    <ul id="list" class="list"></ul>
+                    <p id="empty" class="empty" hidden></p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>
+                Not affiliated with Instagram or Meta. Uses Instagram's internal
+                web API, which can change at any time.
+            </p>
+        </footer>
+
+        <div id="announcer" class="sr-only" aria-live="polite"></div>
+
+        <script src="../core/errors.js"></script>
+        <script src="../core/schema.js"></script>
+        <script src="../core/api.js"></script>
+        <script src="../core/pacing.js"></script>
+        <script src="../core/scan.js"></script>
+        <script src="../core/diff.js"></script>
+        <script src="dashboard.js"></script>
+    </body>
+</html>
