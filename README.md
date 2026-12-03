@@ -52,36 +52,14 @@ Instagram limits how fast its API may be used. If you push too hard, it temporar
 
 Recommended: scan at most a few times a day. Very large accounts (10k+) are not a target for this tool.
 
-## Detecting API changes (CI)
+## Detecting API changes
 
-Instagram can change its internal API at any time. Two layers catch that:
+Instagram can change its internal API at any time. The extension notices on the next scan:
 
-1. **Every response is validated** (`src/core/schema.js`). If a field the extension needs is missing or has changed type, the scan stops with "Instagram probably changed its internal API" instead of showing wrong results.
-2. **Daily live canary** (`.github/workflows/api-canary.yml`) makes 2 requests to the real API with a session cookie and runs the same validators. If it fails, GitHub emails you about the failed workflow.
+- **Every response is validated** (`src/core/schema.js`). If a field the extension needs is missing or has changed type, the scan stops with "Instagram probably changed its internal API" instead of showing wrong results.
+- **Errors explain themselves.** A removed endpoint, a login page instead of data or a rate limit each get their own message. The browser console (F12 on the dashboard) shows Instagram's raw answer, which is what you need to fix the extension.
 
-The unit tests in `ci.yml` run against synthetic fixtures. They prove the logic is right, but they cannot notice an Instagram change. Only the canary can.
-
-### Setting up the canary
-
-The canary needs a logged-in Instagram session. **Use a secondary account, not your main one.** Logins from GitHub's data-center IPs can look suspicious to Instagram and may trigger a security check on that account.
-
-1. Log in to instagram.com with the secondary account.
-2. Open DevTools → Application → Cookies → `https://www.instagram.com`, and copy the values of `sessionid`, `ds_user_id` and `csrftoken`.
-3. In your GitHub repository: **Settings → Secrets and variables → Actions → New repository secret**
-    - Name: `IG_COOKIE`
-    - Value: `sessionid=…; ds_user_id=…; csrftoken=…`
-4. Make sure the secondary account has at least one follower and follows at least one account. The canary reads the first page of both lists of that account.
-5. Run the workflow once by hand: **Actions → Instagram API canary → Run workflow**.
-
-Without the secret, the canary is skipped with a notice and never fails.
-
-When the canary fails, the log says why:
-
-- `Instagram API changed: …` → the extension needs an update (see `schema.js` / `api.js`).
-- `The IG_COOKIE session is not accepted` → log in again and update the secret. The API itself may be fine.
-- `Rate limited` → run it again later.
-
-Secrets are not exposed to pull requests from forks, and scheduled workflows only run on the default branch.
+The unit tests in `ci.yml` run on every push against synthetic fixtures. They prove the logic is right, but they cannot notice an Instagram change.
 
 ## Limitations
 
@@ -90,4 +68,4 @@ Secrets are not exposed to pull requests from forks, and scheduled workflows onl
 - Instagram sometimes hides a few accounts from follower lists (for example restricted or deactivated accounts), so counts can differ slightly from the profile.
 - "Unfollowed" cannot tell an unfollow apart from a block or a deleted account.
 - Automated access is against Instagram's terms of use. This tool is read-only and slow on purpose, but use it at your own risk.
-- Instagram's internal API can change without notice. The canary tells you when it does.
+- Instagram's internal API can change without notice. The extension then stops with a clear message instead of showing wrong results.
