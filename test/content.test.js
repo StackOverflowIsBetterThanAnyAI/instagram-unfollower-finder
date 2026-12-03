@@ -29,7 +29,9 @@ function loadContentScript({
         clearTimeout,
         fetch: async (url, init) => {
             fetchCalls.push({ url, init })
-            if (fetch) return fetch(url, init)
+            if (fetch) {
+                return fetch(url, init)
+            }
             return {
                 status: 200,
                 url,
@@ -48,7 +50,9 @@ function loadContentScript({
                 answered = true
                 resolve(JSON.parse(JSON.stringify(reply)))
             })
-            if (!keepOpen && !answered) resolve(undefined)
+            if (!keepOpen && !answered) {
+                resolve(undefined)
+            }
         })
     }
     return { send, fetchCalls, context }

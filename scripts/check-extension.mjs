@@ -11,11 +11,15 @@ const exists = (rel) => existsSync(join(root, rel))
 
 const manifest = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'))
 
-if (manifest.manifest_version !== 3) fail('manifest_version must be 3')
-if (!manifest.action)
+if (manifest.manifest_version !== 3) {
+    fail('manifest_version must be 3')
+}
+if (!manifest.action) {
     fail('manifest needs an "action" key for chrome.action.onClicked')
-if (!exists(manifest.background?.service_worker || ''))
+}
+if (!exists(manifest.background?.service_worker || '')) {
     fail('background.service_worker file is missing')
+}
 
 function pngSize(rel) {
     const buf = readFileSync(join(root, rel))
@@ -45,12 +49,16 @@ const html = readFileSync(join(root, htmlRel), 'utf8')
 const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1])
 for (const ref of refs) {
     const rel = resolve(join(root, dirname(htmlRel)), ref)
-    if (!existsSync(rel)) fail(`${htmlRel} references missing file ${ref}`)
+    if (!existsSync(rel)) {
+        fail(`${htmlRel} references missing file ${ref}`)
+    }
 }
-if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(html))
+if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(html)) {
     fail(`${htmlRel} has an inline <script>, which MV3 blocks`)
-if (/\son[a-z]+="/i.test(html))
+}
+if (/\son[a-z]+="/i.test(html)) {
     fail(`${htmlRel} has an inline event handler, which MV3 blocks`)
+}
 
 const coreInHtml = [...html.matchAll(/src="\.\.\/core\/([^"]+)"/g)].map(
     (m) => `src/core/${m[1]}`
@@ -63,8 +71,9 @@ if (coreInHtml.join() !== CORE_FILES.join()) {
 
 const dashJs = readFileSync(join(root, 'src/dashboard/dashboard.js'), 'utf8')
 const injected = dashJs.match(/CONTENT_SCRIPT_FILES\s*=\s*\[([^\]]*)\]/)
-if (!injected) fail('CONTENT_SCRIPT_FILES not found in dashboard.js')
-else {
+if (!injected) {
+    fail('CONTENT_SCRIPT_FILES not found in dashboard.js')
+} else {
     for (const m of injected[1].matchAll(/'([^']+)'/g)) {
         if (!exists(m[1])) {
             fail(`injected content script ${m[1]} is missing`)
@@ -73,7 +82,9 @@ else {
 }
 
 if (problems.length) {
-    for (const p of problems) console.error(`✗ ${p}`)
+    for (const p of problems) {
+        console.error(`✗ ${p}`)
+    }
     process.exit(1)
 }
 console.log('extension structure looks good')

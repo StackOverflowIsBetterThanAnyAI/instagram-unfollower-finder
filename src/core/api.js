@@ -138,12 +138,16 @@
 
         return {
             async getFriendshipPage(kind, userId, maxId) {
-                if (kind !== 'following' && kind !== 'followers')
+                if (kind !== 'following' && kind !== 'followers') {
                     throw new Error(`bad kind ${kind}`)
+                }
                 const params = new URLSearchParams({ count: String(PAGE_SIZE) })
-                if (maxId) params.set('max_id', maxId)
-                if (kind === 'followers')
+                if (maxId) {
+                    params.set('max_id', maxId)
+                }
+                if (kind === 'followers') {
                     params.set('search_surface', 'follow_list_page')
+                }
                 const json = await getJson(
                     `/api/v1/friendships/${encodeURIComponent(userId)}/${kind}/?${params}`
                 )

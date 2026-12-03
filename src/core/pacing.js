@@ -29,7 +29,9 @@
         random = Math.random,
         factor = 1
     ) {
-        if (requestIndex <= 0) return 0
+        if (requestIndex <= 0) {
+            return 0
+        }
         let ms = between(policy.minDelayMs, policy.maxDelayMs, random)
         if (policy.burstSize > 0 && requestIndex % policy.burstSize === 0) {
             ms += between(
@@ -47,7 +49,9 @@
         random = Math.random
     ) {
         const base = policy.backoffMs[attempt]
-        if (base === undefined) return null
+        if (base === undefined) {
+            return null
+        }
         return Math.round(base * (0.85 + 0.3 * random()))
     }
 
@@ -56,8 +60,12 @@
         policy = DEFAULT_POLICY,
         factor = 1
     ) {
-        if (totalRequests <= 1) return 0
-        if (factor !== 1) return factor * estimateScanMs(totalRequests, policy)
+        if (totalRequests <= 1) {
+            return 0
+        }
+        if (factor !== 1) {
+            return factor * estimateScanMs(totalRequests, policy)
+        }
         const avgDelay = (policy.minDelayMs + policy.maxDelayMs) / 2
         const avgBurst = (policy.burstPauseMinMs + policy.burstPauseMaxMs) / 2
         const bursts =

@@ -8,19 +8,26 @@
     }
 
     function requireObject(v, path) {
-        if (!isObject(v)) throw new ApiShapeError(`${path} is not an object`)
+        if (!isObject(v)) {
+            throw new ApiShapeError(`${path} is not an object`)
+        }
         return v
     }
 
     function requireString(v, path) {
-        if (typeof v !== 'string' || v.length === 0)
+        if (typeof v !== 'string' || v.length === 0) {
             throw new ApiShapeError(`${path} is not a non-empty string`)
+        }
         return v
     }
 
     function requireId(v, path) {
-        if (typeof v === 'number' && Number.isFinite(v)) return String(v)
-        if (typeof v === 'string' && /^\d+$/.test(v)) return v
+        if (typeof v === 'number' && Number.isFinite(v)) {
+            return String(v)
+        }
+        if (typeof v === 'string' && /^\d+$/.test(v)) {
+            return v
+        }
         throw new ApiShapeError(`${path} is not a numeric id`)
     }
 
@@ -41,8 +48,9 @@
 
     function parseFriendshipPage(json) {
         requireObject(json, 'response')
-        if (!Array.isArray(json.users))
+        if (!Array.isArray(json.users)) {
             throw new ApiShapeError('users is not an array')
+        }
         const users = json.users.map((u, i) =>
             parseFriendshipUser(u, `users[${i}]`)
         )

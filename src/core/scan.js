@@ -23,14 +23,18 @@
         let slowdown = 1
 
         function checkCancelled() {
-            if (isCancelled()) throw new CancelledError()
+            if (isCancelled()) {
+                throw new CancelledError()
+            }
         }
 
         // A request that never answers (frozen tab, stalled connection) must
         // not stall the scan forever: give up on it and retry later.
         function withTimeout(promise) {
             const ms = policy.requestTimeoutMs
-            if (!ms) return promise
+            if (!ms) {
+                return promise
+            }
             let timer
             const timeout = new Promise((_, reject) => {
                 timer = setTimeout(
@@ -70,17 +74,20 @@
                 }
                 checkCancelled()
                 requestCount++
-                if (attempt > 0)
+                if (attempt > 0) {
                     onProgress({
                         phase: 'retrying',
                         label,
                         attempt,
                         maxAttempts,
                     })
+                }
                 try {
                     return await withTimeout(fn())
                 } catch (err) {
-                    if (!isRetryable(err)) throw err
+                    if (!isRetryable(err)) {
+                        throw err
+                    }
                     slowdown = policy.slowdownFactor || 1
                     const backoff = pacing.backoffFor(attempt, policy, random)
                     if (backoff === null) {
@@ -125,7 +132,9 @@
                 const page = await call(kind, () =>
                     client.getFriendshipPage(kind, userId, maxId)
                 )
-                for (const u of page.users) users.set(u.id, u)
+                for (const u of page.users) {
+                    users.set(u.id, u)
+                }
                 onProgress({
                     phase: kind,
                     fetched: users.size,
@@ -145,7 +154,9 @@
                     complete = true
                     break
                 }
-                if (seenCursors.has(page.nextMaxId)) break
+                if (seenCursors.has(page.nextMaxId)) {
+                    break
+                }
                 seenCursors.add(page.nextMaxId)
                 maxId = page.nextMaxId
             }

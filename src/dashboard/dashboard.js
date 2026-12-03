@@ -79,7 +79,9 @@
 
     async function waitForTabComplete(tabId, timeoutMs = 30000) {
         const tab = await chrome.tabs.get(tabId)
-        if (tab.status === 'complete') return
+        if (tab.status === 'complete') {
+            return
+        }
         await new Promise((resolve, reject) => {
             const timer = setTimeout(() => {
                 chrome.tabs.onUpdated.removeListener(listener)
@@ -114,10 +116,11 @@
             files: CONTENT_SCRIPT_FILES,
         })
         const pong = await chrome.tabs.sendMessage(tab.id, { type: 'iuf:ping' })
-        if (!pong || !pong.ok)
+        if (!pong || !pong.ok) {
             throw new IufError('Could not talk to the Instagram tab.', {
                 code: 'TAB_UNREACHABLE',
             })
+        }
         if (!pong.viewerId) {
             await chrome.tabs.update(tab.id, { active: true })
             throw new AuthError(
@@ -143,12 +146,17 @@
                     { code: 'TAB_CLOSED' }
                 )
             }
-            if (!reply)
+            if (!reply) {
                 throw new IufError('The Instagram tab did not answer.', {
                     code: 'TAB_CLOSED',
                 })
-            if (reply.error) throw new IufError(reply.error, { code: 'BRIDGE' })
-            if (reply.networkError) throw new TypeError(reply.networkError)
+            }
+            if (reply.error) {
+                throw new IufError(reply.error, { code: 'BRIDGE' })
+            }
+            if (reply.networkError) {
+                throw new TypeError(reply.networkError)
+            }
             return {
                 status: reply.status,
                 ok: reply.status >= 200 && reply.status < 300,
@@ -168,7 +176,9 @@
         // what is going on, so a paused bar never looks like a frozen one.
         const announce = reason === 'backoff' || ms >= 10000
         while (Date.now() < end) {
-            if (state.cancelRequested) throw new CancelledError()
+            if (state.cancelRequested) {
+                throw new CancelledError()
+            }
             if (announce) {
                 const left = formatDuration(end - Date.now())
                 setProgressText(
@@ -203,7 +213,9 @@
     }
 
     async function startScan() {
-        if (state.running) return
+        if (state.running) {
+            return
+        }
         state.running = true
         state.cancelRequested = false
         setRunningUi(true)
@@ -224,7 +236,9 @@
                 const ok = confirm(
                     `Your account was scanned ${formatAgo(prev.lastScanAt)}. Scanning very often raises the risk of Instagram limiting your account. Scan anyway?`
                 )
-                if (!ok) throw new CancelledError()
+                if (!ok) {
+                    throw new CancelledError()
+                }
             }
             // Don't let Chrome's memory saver unload the Instagram tab mid-scan.
             await setAutoDiscardable(tabId, false)
@@ -289,7 +303,9 @@
             state.running = false
             setPaused(false)
             setRunningUi(false)
-            if (tabId !== null) await setAutoDiscardable(tabId, true)
+            if (tabId !== null) {
+                await setAutoDiscardable(tabId, true)
+            }
         }
     }
 
@@ -353,8 +369,9 @@
     }
 
     function errorText(err) {
-        if (!(err instanceof IufError))
+        if (!(err instanceof IufError)) {
             return `Something went wrong: ${err && err.message ? err.message : err}`
+        }
         if (err.code === 'API_CHANGED') {
             return `${err.message}. Instagram probably changed its internal API, so this extension needs an update.`
         }
@@ -375,7 +392,9 @@
         els.cancelBtn.disabled = false
         els.accountSelect.disabled = running
         els.deleteBtn.disabled = running
-        if (focusLost) (running ? els.cancelBtn : els.scanBtn).focus()
+        if (focusLost) {
+            ;(running ? els.cancelBtn : els.scanBtn).focus()
+        }
     }
 
     function setProgress(pct, text) {
@@ -527,10 +546,14 @@
     }
 
     function currentRows() {
-        if (!state.current) return []
+        if (!state.current) {
+            return []
+        }
         const rows = lists(state.current)[state.view]
         const q = els.filter.value.trim().toLowerCase()
-        if (!q) return rows
+        if (!q) {
+            return rows
+        }
         return rows.filter(
             (r) =>
                 r.user.username.toLowerCase().includes(q) ||
@@ -581,7 +604,9 @@
         newTab.textContent = ' (Instagram profile, opens in a new tab)'
         a.append(newTab)
         who.append(a)
-        if (user.fullName) who.append(name)
+        if (user.fullName) {
+            who.append(name)
+        }
 
         const tagBox = document.createElement('div')
         tagBox.className = 'tags'
@@ -606,7 +631,9 @@
 
     function hashHue(s) {
         let h = 0
-        for (const ch of s) h = (h * 31 + ch.codePointAt(0)) % 360
+        for (const ch of s) {
+            h = (h * 31 + ch.codePointAt(0)) % 360
+        }
         return h
     }
 
@@ -620,16 +647,24 @@
 
     function formatAgo(ts) {
         const mins = Math.round((Date.now() - ts) / 60000)
-        if (mins < 1) return 'just now'
-        if (mins < 60) return `${mins} min ago`
+        if (mins < 1) {
+            return 'just now'
+        }
+        if (mins < 60) {
+            return `${mins} min ago`
+        }
         const hours = Math.round(mins / 60)
-        if (hours < 48) return `${hours} h ago`
+        if (hours < 48) {
+            return `${hours} h ago`
+        }
         return `${Math.round(hours / 24)} days ago`
     }
 
     function formatDuration(ms) {
         const secs = Math.max(1, Math.round(ms / 1000))
-        if (secs < 60) return `${secs} s`
+        if (secs < 60) {
+            return `${secs} s`
+        }
         const mins = Math.floor(secs / 60)
         const rest = secs % 60
         return rest ? `${mins} min ${rest} s` : `${mins} min`
@@ -657,17 +692,21 @@
     })
 
     els.deleteBtn.addEventListener('click', async () => {
-        if (!state.current) return
+        if (!state.current) {
+            return
+        }
         if (
             !confirm(
                 'Delete all saved scans and history for this account? This cannot be undone.'
             )
-        )
+        ) {
             return
+        }
         await chrome.storage.local.remove(accountKey(state.current.userId))
         const accounts = await refreshAccountList()
-        if (accounts.length) showAccount(accounts[0])
-        else {
+        if (accounts.length) {
+            showAccount(accounts[0])
+        } else {
             state.current = null
             els.results.hidden = true
             els.scanBtn.focus()
@@ -675,8 +714,9 @@
         showMessage('Saved data deleted.', 'info')
     })
 
-    for (const tab of els.tabs)
+    for (const tab of els.tabs) {
         tab.addEventListener('click', () => selectView(tab.dataset.view))
+    }
 
     els.tabs.forEach((tab, i) =>
         tab.addEventListener('keydown', (e) => {
@@ -706,7 +746,9 @@
     })
 
     window.addEventListener('beforeunload', (e) => {
-        if (state.running) e.preventDefault()
+        if (state.running) {
+            e.preventDefault()
+        }
     })
     ;(async () => {
         try {
@@ -714,7 +756,9 @@
             const { lastUserId } = await chrome.storage.local.get('lastUserId')
             const first =
                 accounts.find((a) => a.userId === lastUserId) || accounts[0]
-            if (first) showAccount(first)
+            if (first) {
+                showAccount(first)
+            }
         } catch (err) {
             showMessage(errorText(err), 'error')
         }

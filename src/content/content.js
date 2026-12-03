@@ -4,7 +4,9 @@
 ;(() => {
     'use strict'
 
-    if (globalThis.__iufContentLoaded) return
+    if (globalThis.__iufContentLoaded) {
+        return
+    }
     globalThis.__iufContentLoaded = true
 
     const ALLOWED_PATH =
@@ -53,8 +55,9 @@
             sender.id !== chrome.runtime.id ||
             !message ||
             typeof message.type !== 'string'
-        )
+        ) {
             return false
+        }
 
         if (message.type === 'iuf:ping') {
             sendResponse({ ok: true, viewerId: viewerId() })

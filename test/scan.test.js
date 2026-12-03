@@ -7,8 +7,9 @@ const { scan, errors } = IUF
 
 function paged(users, size) {
     const pages = []
-    for (let i = 0; i < users.length; i += size)
+    for (let i = 0; i < users.length; i += size) {
         pages.push(users.slice(i, i + size))
+    }
     return pages.length ? pages : [[]]
 }
 
@@ -24,7 +25,9 @@ function fakeClient({ following, followers, size = 50, failures = [] }) {
         async getFriendshipPage(kind, id, maxId) {
             calls.push([kind, id, maxId])
             const next = queue.shift()
-            if (next) throw next
+            if (next) {
+                throw next
+            }
             const index = maxId ? Number(maxId) : 0
             const pages = lists[kind]
             return {

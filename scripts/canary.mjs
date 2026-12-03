@@ -61,7 +61,9 @@ try {
 
     annotate('notice', 'Instagram API looks unchanged.')
 } catch (err) {
-    if (err.details) console.log(JSON.stringify(err.details, null, 2))
+    if (err.details) {
+        console.log(JSON.stringify(err.details, null, 2))
+    }
     if (err instanceof errors.ApiShapeError) {
         annotate('error', `Instagram API changed: ${err.message}`)
     } else if (
