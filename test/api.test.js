@@ -174,10 +174,10 @@ test('the followers request matches what instagram.com sends', async () => {
             return fakeResponse(200, { users: [], status: 'ok' })
         },
     })
-    await client.getFriendshipPage('followers', '5546552054', null)
+    await client.getFriendshipPage('followers', '1000000001', null)
     assert.equal(
         requested.pathname,
-        '/api/v1/friendships/5546552054/followers/'
+        '/api/v1/friendships/1000000001/followers/'
     )
     assert.equal(
         requested.searchParams.get('search_surface'),
