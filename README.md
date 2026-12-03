@@ -19,15 +19,15 @@ Unfollows can only be detected **from your second scan on**.
 
 It scans the account you are logged in with.
 
-## Install (developer mode)
+## Install
 
-The extension is not in the Chrome Web Store. Load it unpacked:
+The extension is not in the Chrome Web Store, so you install it in developer mode.
 
-1. Download or clone this repository.
-2. Open `chrome://extensions`.
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and select the repository folder (the one containing `manifest.json`).
-5. Pin the extension and click its icon to open the dashboard.
+1. Download the `.zip` file from the **[latest release](https://github.com/StackOverflowIsBetterThanAnyAI/instagram-unfollower-finder/releases/latest)** (under **Assets**).
+2. Extract the zip and move the extracted folder to a place where it can stay, for example `Documents\instagram-unfollower-finder`. Chrome loads the extension from this folder every time it starts, so don't delete or move it later.
+3. Open `chrome://extensions` in Chrome.
+4. Turn on **Developer mode** (top right).
+5. Click **Load unpacked** and select the extracted folder. It is the folder that directly contains `manifest.json`; if the zip created a folder inside a folder, pick the inner one.
 
 Works in Chrome 120+ and other Chromium browsers (Edge, Brave, Arc).
 
@@ -37,7 +37,7 @@ Works in Chrome 120+ and other Chromium browsers (Edge, Brave, Arc).
 2. Click the extension icon. The dashboard opens.
 3. Click **Start scan** and keep the dashboard and the Instagram tab open until it finishes. The extension finds your account through your login; there is nothing to type.
 
-An account with 1,500 followers and 1,500 following takes roughly **5 to 8 minutes**. That is deliberate (see below).
+An account with 1,500 followers and 1,500 following takes roughly **5 to 8 minutes**.
 
 ## Keeping your account safe
 
@@ -45,78 +45,12 @@ Instagram limits how fast its API may be used. If you push too hard, it temporar
 
 - **Human pace:** 2.5 to 5 seconds between requests, plus a 25 to 45 second break every 10 requests.
 - **Backs off when told to:** if Instagram says "please wait", the extension waits 1.5, then 4, then 10 minutes, and runs at half speed for the rest of the scan. After the last wait it stops instead of pushing on.
-- **No hanging:** a request that gets no answer within 30 seconds is treated like a "please wait".
-- **Stops on "Try Again Later" blocks** right away, because retrying only extends them.
 - **Only the requests instagram.com itself makes** when you open your follower and following lists. Nothing else.
 - **Never retries a checkpoint:** if Instagram asks you to confirm your account, the scan stops right away.
-- **Hard cap** of 200 requests per scan. A 1,500/1,500 account needs about 60.
-- **Re-scan warning** if you scan the same account again within an hour.
+- **Hard cap** of 200 requests per scan.
 - **Read-only:** it never follows, unfollows, likes or changes anything.
 
 Recommended: scan at most a few times a day. Very large accounts (10k+) are not a target for this tool.
-
-### No false alarms
-
-A partial follower list would make people look like unfollowers who never left. So a scan is **not** used for unfollow detection when:
-
-- Instagram stopped the list before saying "no more pages", or
-- more than 15% of your followers (and at least 25 accounts) seem to have left at once, which almost always means an incomplete list rather than a mass exodus.
-
-In both cases the old baseline is kept and a warning is shown. Just scan again later.
-
-## How it works
-
-```
-dashboard (extension page)                 instagram.com tab
-  scan loop, pacing, retries   ── message ──▶  content script
-  stores results locally       ◀── JSON ─────  same-origin GET /api/v1/...
-```
-
-- The dashboard runs the scan logic. For every request it asks a tiny content script in an open instagram.com tab to do the actual `GET`, so the request carries your normal Instagram session, just like the website's own requests do. If no Instagram tab is open, one is opened in the background.
-- Your account id comes from the `ds_user_id` cookie of your Instagram login.
-- The content script only allows the two read-only endpoints below.
-- Results are stored in `chrome.storage.local` on your machine, keyed by your account id. **Delete saved data** removes them.
-
-Endpoints used (Instagram's internal web API, not an official API). These are the same requests instagram.com makes when you open your follower and following lists:
-
-| Purpose            | Endpoint                                                    |
-| ------------------ | ----------------------------------------------------------- |
-| Lists, 50 per page | `GET /api/v1/friendships/<id>/following/` and `/followers/` |
-
-Endpoints that stopped working for web requests (checked December 2026), and are therefore not used: `users/web_profile_info/` (answers with a 404 page) and `users/<id>/info/` (answers 429). Because of that there is no profile lookup, so other accounts can't be scanned, and list sizes are only known from your previous scan.
-
-Permissions: `storage` (save results), `scripting` (inject the content script into the Instagram tab), and host access to `https://www.instagram.com/*` only.
-
-## Project layout
-
-```
-manifest.json
-src/
-  background.js          opens/focuses the dashboard on icon click
-  content/content.js     request proxy inside the instagram.com tab
-  core/                  plain scripts shared by extension, tests and canary
-    errors.js            typed errors (rate limit, auth, checkpoint, API changed, ...)
-    schema.js            validates every Instagram response
-    api.js               API client, maps HTTP responses to errors
-    pacing.js            delays, bursts, back-off
-    scan.js              the scan flow (fully dependency-injected)
-    diff.js              not-following-back, unfollow detection, history
-  dashboard/             the UI
-test/                    node:test unit tests and synthetic fixtures
-scripts/
-  check-extension.mjs    static checks (manifest, files, icons, MV3 rules)
-  canary.mjs             live check against the real API
-.github/workflows/
-  ci.yml                 tests + checks on every push and PR
-  api-canary.yml         daily live API check
-```
-
-No build step and no dependencies. You only need Node 22+ for the tests.
-
-```bash
-npm test         # unit tests
-npm run check    # extension structure checks
-```
 
 ## Detecting API changes (CI)
 
@@ -157,7 +91,3 @@ Secrets are not exposed to pull requests from forks, and scheduled workflows onl
 - "Unfollowed" cannot tell an unfollow apart from a block or a deleted account.
 - Automated access is against Instagram's terms of use. This tool is read-only and slow on purpose, but use it at your own risk.
 - Instagram's internal API can change without notice. The canary tells you when it does.
-
-## License
-
-[MIT](LICENSE)
